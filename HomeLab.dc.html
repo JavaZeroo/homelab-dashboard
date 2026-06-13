@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  .lg-root{
+    --accent:#0a84ff; --accent-rgb:10,132,255;
+    --bg-0:#e7edfa;
+    --glass:rgba(255,255,255,0.50); --glass-2:rgba(255,255,255,0.42); --glass-hi:rgba(255,255,255,0.72);
+    --edge:rgba(255,255,255,0.66); --sep:rgba(20,24,45,0.09); --track:rgba(20,24,45,0.10);
+    --shadow:0 14px 38px -12px rgba(28,40,90,0.26), 0 2px 8px rgba(28,40,90,0.06);
+    --spec:0.75;
+    --text:#1b1d27; --text-2:#5a6173; --text-3:#959cae;
+    --ok:#30c14e; --ok-rgb:48,193,78; --warn:#f59e0b; --crit:#ff453a; --info:#0a84ff;
+    --font:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1;
+    background-color:var(--bg-0);
+    background-image:
+      radial-gradient(58% 70% at 6% -4%, rgba(94,162,255,0.60), transparent 60%),
+      radial-gradient(54% 64% at 102% 2%, rgba(180,122,255,0.50), transparent 60%),
+      radial-gradient(60% 70% at 98% 102%, rgba(70,224,196,0.42), transparent 60%),
+      radial-gradient(70% 70% at -4% 104%, rgba(255,148,200,0.40), transparent 60%);
+    background-attachment:fixed;
+  }
+  .lg-root[data-accent="purple"]{ --accent:#bf5af2; --accent-rgb:191,90,242; }
+  .lg-root[data-accent="green"]{ --accent:#2bbf4e; --accent-rgb:43,191,78; }
+  .lg-root[data-theme="dark"]{
+    --bg-0:#0a0d17;
+    --glass:rgba(28,31,48,0.52); --glass-2:rgba(255,255,255,0.06); --glass-hi:rgba(255,255,255,0.12);
+    --edge:rgba(255,255,255,0.14); --sep:rgba(255,255,255,0.09); --track:rgba(255,255,255,0.11);
+    --shadow:0 22px 50px -14px rgba(0,0,0,0.68), 0 2px 8px rgba(0,0,0,0.4);
+    --spec:0.16;
+    --text:#f3f4f8; --text-2:#a9afc1; --text-3:#6e7488;
+    --ok:#32d35a; --ok-rgb:50,211,90; --warn:#ffb13b; --crit:#ff5a4d; --info:#3a9bff;
+    background-image:
+      radial-gradient(58% 70% at 6% -4%, rgba(38,92,224,0.55), transparent 60%),
+      radial-gradient(54% 64% at 102% 2%, rgba(126,52,208,0.52), transparent 60%),
+      radial-gradient(60% 70% at 98% 102%, rgba(18,150,128,0.44), transparent 60%),
+      radial-gradient(70% 70% at -4% 104%, rgba(206,42,120,0.40), transparent 60%);
+  }
+  .lg-orb{ position:fixed; border-radius:50%; filter:blur(72px); opacity:0.55; z-index:0; pointer-events:none; will-change:transform; }
+  @keyframes lg-f1{0%{transform:translate(0,0) scale(1);}50%{transform:translate(60px,40px) scale(1.12);}100%{transform:translate(0,0) scale(1);}}
+  @keyframes lg-f2{0%{transform:translate(0,0) scale(1);}50%{transform:translate(-50px,30px) scale(1.1);}100%{transform:translate(0,0) scale(1);}}
+  @keyframes lg-f3{0%{transform:translate(0,0) scale(1);}50%{transform:translate(40px,-50px) scale(1.08);}100%{transform:translate(0,0) scale(1);}}
+  .lg-shell{ position:relative; z-index:1; }
+  .lg-panel{ position:relative; display:flex; flex-direction:column; border-radius:24px; background:var(--glass); backdrop-filter:blur(26px) saturate(185%); -webkit-backdrop-filter:blur(26px) saturate(185%); border:1px solid var(--edge); box-shadow:var(--shadow); overflow:hidden; }
+  .lg-panel::before{ content:''; position:absolute; left:0; right:0; top:0; height:46%; background:linear-gradient(180deg, rgba(255,255,255,calc(var(--spec)*0.5)), rgba(255,255,255,0) 100%); pointer-events:none; z-index:0; }
+  .lg-panel::after{ content:''; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--spec))); pointer-events:none; z-index:0; }
+  .lg-head{ position:relative; z-index:1; display:flex; align-items:center; gap:11px; padding:15px 17px 13px; border-bottom:1px solid var(--sep); user-select:none; }
+  .lg-body{ position:relative; z-index:1; padding:15px 17px 17px; display:flex; flex-direction:column; gap:14px; min-width:0; }
+  .lg-ico{ display:grid; place-items:center; color:#fff; font-weight:700; border-radius:9px; box-shadow:0 5px 12px -3px rgba(0,0,0,0.30), inset 0 1px 1px rgba(255,255,255,0.45); flex-shrink:0; }
+  .lg-title{ font-family:var(--font); font-weight:640; font-size:16px; letter-spacing:-0.01em; color:var(--text); white-space:nowrap; }
+  .lg-head .lg-sub{ white-space:nowrap; }
+  .lg-sub{ font-family:var(--font); font-size:11px; font-weight:550; letter-spacing:.2px; color:var(--text-3); }
+  .lg-btn{ font-family:var(--font); font-size:12px; font-weight:550; padding:6px 13px; border-radius:999px; border:1px solid var(--edge); background:var(--glass-2); color:var(--text-2); cursor:pointer; white-space:nowrap; transition:background .15s,color .15s,transform .1s; }
+  .lg-btn:hover{ background:var(--glass-hi); color:var(--text); }
+  .lg-btn:active{ transform:scale(0.96); }
+  .lg-btn-acc{ border-color:transparent; background:rgba(var(--accent-rgb),0.16); color:var(--accent); }
+  .lg-btn-acc:hover{ background:rgba(var(--accent-rgb),0.24); color:var(--accent); }
+  .lg-x{ width:27px; height:27px; border-radius:50%; border:1px solid var(--edge); background:var(--glass-2); color:var(--text-3); cursor:pointer; font-size:14px; line-height:1; padding:0; transition:all .15s; flex-shrink:0; }
+  .lg-x:hover{ color:#fff; background:var(--crit); border-color:transparent; }
+  .lg-grip{ width:11px; height:16px; flex-shrink:0; opacity:.4; background-image:radial-gradient(var(--text-2) 1.1px, transparent 1.3px); background-size:5px 5px; cursor:grab; }
+  .lg-chip{ position:relative; border-radius:16px; background:var(--glass-2); border:1px solid var(--edge); padding:11px 13px; display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .lg-track{ position:relative; height:8px; border-radius:999px; background:var(--track); overflow:hidden; }
+  .lg-fill{ position:absolute; inset:0; border-radius:999px; }
+  .lg-tab{ position:relative; display:flex; align-items:center; gap:7px; padding:9px 17px; border-radius:999px; border:none; background:transparent; color:var(--text-2); cursor:pointer; font-family:var(--font); font-size:14px; font-weight:560; white-space:nowrap; transition:background .18s,color .18s; }
+  .lg-tab:hover{ background:var(--glass-2); color:var(--text); }
+  .lg-tab[data-on="1"]{ background:rgba(var(--accent-rgb),0.16); color:var(--accent); box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),0.22); }
+  .lg-tnum{ font-size:10px; font-weight:700; opacity:.6; }
+  .lg-row{ display:flex; align-items:center; gap:11px; padding:9px 8px; border-radius:12px; transition:background .14s; }
+  .lg-row:hover{ background:var(--glass-2); }
+  .lg-dot{ border-radius:50%; flex-shrink:0; box-shadow:inset 0 1px 1px rgba(255,255,255,0.55), 0 0 0 0 currentColor; }
+  .lg-switch{ border:none; border-radius:999px; position:relative; cursor:pointer; padding:0; box-shadow:inset 0 0 0 1px var(--sep); transition:background .22s; flex-shrink:0; }
+  .lg-knob{ position:absolute; top:2px; border-radius:50%; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,0.28); transition:left .22s cubic-bezier(.4,1.2,.5,1); }
+  .lg-seg{ display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--glass-2); border:1px solid var(--edge); }
+  .lg-segb{ flex:1; padding:8px; border:none; border-radius:10px; cursor:pointer; font-family:var(--font); font-size:12px; font-weight:600; transition:background .15s,color .15s; }
+  .lg-chart{ position:relative; border-radius:16px; background:var(--glass-2); border:1px solid var(--edge); overflow:hidden; }
+  .lg-scroll::-webkit-scrollbar{width:8px;height:8px;} .lg-scroll::-webkit-scrollbar-thumb{background:var(--track);border-radius:8px;} .lg-scroll::-webkit-scrollbar-track{background:transparent;}
+  .lg-grid,.lg-pagegrid{ display:grid; grid-template-columns:repeat(12,1fr); gap:16px; align-items:stretch; grid-auto-flow:row dense; }
+  @media (max-width:1180px){ .lg-grid{ grid-template-columns:repeat(6,1fr);} .lg-card{ grid-column:span 6 !important;} }
+  @media (max-width:1040px){ .lg-pagegrid{ grid-template-columns:1fr;} .lg-pagegrid > *{ grid-column:1 / -1 !important;} }
+  @media (max-width:680px){ .lg-grid{ grid-template-columns:1fr;} .lg-card{ grid-column:1 / -1 !important;} }
+  @keyframes lg-blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+  @keyframes lg-spin{to{transform:rotate(360deg);}}
+  .lg-blink{ animation:lg-blink 2.4s infinite; }
+  .lg-spin{ display:inline-block; border-radius:50%; border:2px solid rgba(var(--accent-rgb),0.28); border-top-color:var(--accent); animation:lg-spin .7s linear infinite; }
+  .lg-num{ font-weight:700; letter-spacing:-0.02em; }
+</style>
+</helmet>
+<div class="lg-root" data-theme="{{ theme }}" data-accent="{{ accent }}" data-screen-label="HomeLab 液态玻璃" style="min-height:100vh;padding:22px 24px 48px;font-family:var(--font);color:var(--text);">
+
+  <div class="lg-orb" style="width:520px;height:520px;left:-90px;top:-120px;background:radial-gradient(circle,rgba(80,150,255,0.9),transparent 70%);animation:lg-f1 26s ease-in-out infinite;"></div>
+  <div class="lg-orb" style="width:460px;height:460px;right:-80px;top:60px;background:radial-gradient(circle,rgba(190,120,255,0.85),transparent 70%);animation:lg-f2 30s ease-in-out infinite;"></div>
+  <div class="lg-orb" style="width:560px;height:560px;right:120px;bottom:-160px;background:radial-gradient(circle,rgba(70,220,200,0.8),transparent 70%);animation:lg-f3 34s ease-in-out infinite;"></div>
+
+  <div class="lg-shell">
+
+  <!-- ======================= MASTHEAD ======================= -->
+  <header class="lg-panel" style="padding:20px 22px;border-radius:28px;margin-bottom:18px;">
+    <div style="position:relative;z-index:1;display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+      <div class="lg-ico" style="width:46px;height:46px;border-radius:13px;font-size:23px;background:linear-gradient(140deg,#0a84ff,#0060df);">H</div>
+      <div>
+        <div style="font-weight:700;font-size:27px;letter-spacing:-0.02em;line-height:1;color:var(--text);">Homelab</div>
+        <div class="lg-sub" style="margin-top:6px;">系统运行面板 · operations console</div>
+      </div>
+      <span style="flex:1;min-width:20px;"></span>
+      <div style="display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:rgba(var(--ok-rgb),0.14);border:1px solid var(--edge);white-space:nowrap;">
+        <span class="lg-blink lg-dot" style="width:8px;height:8px;background:var(--ok);"></span>
+        <span style="font-size:12px;font-weight:600;color:var(--text-2);">在线 · {{ uptime }}</span>
+      </div>
+      <div style="text-align:right;">
+        <div class="lg-num" style="font-size:30px;line-height:.9;color:var(--text);">{{ timeStr }}</div>
+        <div class="lg-sub" style="margin-top:6px;">{{ dateStr }}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding-left:6px;">
+        <button onClick="{{ setTheme }}" class="lg-btn">{{ themeLabel }}</button>
+        <div style="display:flex;gap:7px;">
+          <sc-for list="{{ accentDots }}" as="d" hint-placeholder-count="3">
+            <button onClick="{{ setAccent }}" data-accent="{{ d.key }}" title="{{ d.key }}" class="lg-dot" style="width:18px;height:18px;border:2px solid var(--bg-0);cursor:pointer;padding:0;background:{{ d.color }};box-shadow:{{ d.ring }};"></button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    <div style="position:relative;z-index:1;display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;">
+      <div class="lg-chip" style="flex:1;min-width:130px;"><span class="lg-sub">CPU</span><div style="display:flex;align-items:baseline;gap:3px;"><span class="lg-num" style="font-size:24px;color:var(--text);">{{ cpuCur }}</span><span style="font-size:12px;color:var(--text-3);">%</span></div><div class="lg-track"><div class="lg-fill" style="width:{{ cpuBarW }};background:linear-gradient(90deg,rgba(var(--accent-rgb),0.75),var(--accent));"></div></div></div>
+      <div class="lg-chip" style="flex:1;min-width:130px;"><span class="lg-sub">内存</span><div style="display:flex;align-items:baseline;gap:3px;"><span class="lg-num" style="font-size:24px;color:var(--text);">{{ memPct }}</span><span style="font-size:12px;color:var(--text-3);">%</span></div><div class="lg-track"><div class="lg-fill" style="width:{{ memBarW }};background:linear-gradient(90deg,rgba(var(--accent-rgb),0.55),var(--info));"></div></div></div>
+      <div class="lg-chip" style="flex:1;min-width:130px;"><span class="lg-sub">下行</span><div style="display:flex;align-items:baseline;gap:3px;"><span class="lg-num" style="font-size:24px;color:var(--text);">{{ ndCur }}</span><span style="font-size:12px;color:var(--text-3);">Mbps</span></div><div class="lg-track"><div class="lg-fill" style="width:{{ ndBarW }};background:linear-gradient(90deg,rgba(var(--ok-rgb),0.6),var(--ok));"></div></div></div>
+      <div class="lg-chip" style="flex:1;min-width:130px;"><span class="lg-sub">温度</span><div style="display:flex;align-items:baseline;gap:3px;"><span class="lg-num" style="font-size:24px;color:{{ tempColor }};">{{ temp }}</span><span style="font-size:12px;color:var(--text-3);">°C</span></div><div class="lg-track"><div class="lg-fill" style="width:{{ tempBarW }};background:{{ tempColor }};"></div></div></div>
+      <div class="lg-chip" style="flex:2;min-width:230px;justify-content:center;">
+        <div style="display:flex;gap:20px;flex-wrap:wrap;">
+          <div><div class="lg-sub">HOST</div><div style="font-size:13px;color:var(--text-2);margin-top:4px;">{{ host }}</div></div>
+          <div><div class="lg-sub">KERNEL</div><div style="font-size:13px;color:var(--text-2);margin-top:4px;">{{ kernel }}</div></div>
+          <div><div class="lg-sub">LOAD 1·5·15</div><div style="font-size:13px;color:var(--text-2);margin-top:4px;">{{ loadStr }}</div></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================= NAV ======================= -->
+  <nav style="margin-bottom:22px;">
+    <div class="lg-panel lg-scroll" style="display:flex;flex-direction:row;align-items:center;gap:5px;padding:7px;border-radius:999px;overflow-x:auto;">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+        <button class="lg-tab" data-on="{{ t.on }}" data-tab="{{ t.id }}" onClick="{{ selectTab }}"><span class="lg-tnum">{{ t.no }}</span>{{ t.label }}</button>
+      </sc-for>
+      <span style="flex:1;min-width:10px;"></span>
+      <div style="display:flex;align-items:center;gap:8px;padding:0 14px;white-space:nowrap;"><span class="lg-sub">进程</span><span style="font-size:13px;font-weight:600;color:var(--text-2);">{{ procs }}</span></div>
+    </div>
+  </nav>
+
+  <!-- ============================================================ OVERVIEW ============================================================ -->
+  <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+  <div data-screen-label="01 看板总览">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 2px 22px;">
+      <span style="font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),0.7));padding:5px 12px;border-radius:999px;letter-spacing:.04em;box-shadow:0 6px 16px -4px rgba(var(--accent-rgb),0.55);">01</span>
+      <div><div style="font-size:26px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:var(--text);">看板总览</div><div class="lg-sub" style="margin-top:7px;">拖拽卡片重排 · 点击 × 移除模块</div></div>
+      <span style="flex:1;"></span>
+      <div style="position:relative;">
+        <button onClick="{{ togglePalette }}" class="lg-btn lg-btn-acc" style="padding:9px 16px;">{{ addLabel }}</button>
+        <sc-if value="{{ paletteOpen }}" hint-placeholder-val="{{ false }}">
+          <div class="lg-panel" style="position:absolute;top:46px;right:0;z-index:60;min-width:222px;padding:8px;border-radius:18px;">
+            <div class="lg-sub" style="padding:6px 9px 9px;">添加模块 · add module</div>
+            <sc-if value="{{ hasHidden }}" hint-placeholder-val="{{ true }}">
+              <sc-for list="{{ availMods }}" as="m" hint-placeholder-count="2">
+                <button onClick="{{ addModule }}" data-mod="{{ m.id }}" class="lg-row" style="width:100%;text-align:left;border:none;background:transparent;color:var(--text);cursor:pointer;font-family:var(--font);font-size:13px;">
+                  <span class="lg-ico" style="width:24px;height:24px;border-radius:7px;font-size:12px;background:linear-gradient(140deg,rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),0.7));">{{ m.letter }}</span>{{ m.name }}
+                </button>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{ allShown }}" hint-placeholder-val="{{ false }}"><div style="padding:11px 9px;font-size:13px;color:var(--text-3);">全部模块已显示 ✓</div></sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+
+    <div class="lg-grid" ref="{{ gridRef }}">
+
+      <!-- SYSTEM -->
+      <div class="lg-card lg-panel" data-id="system" data-screen-label="系统状态卡片" draggable="true" onDragStart="{{ onDragStart }}" onDragOver="{{ onDragOver }}" onDrop="{{ onDrop }}" onDragEnd="{{ onDragEnd }}" style="grid-column:span 7;cursor:grab;">
+        <div class="lg-head"><span class="lg-grip"></span><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#0a84ff,#0060df);">S</span><span class="lg-title">系统状态</span><span class="lg-sub">System</span><span style="flex:1;"></span><button onClick="{{ goSystem }}" class="lg-btn">详情</button><button onClick="{{ removeModule }}" data-mod="system" class="lg-x">×</button></div>
+        <div class="lg-body">
+          <div style="display:flex;gap:18px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:150px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;"><span class="lg-sub">CPU · 8C/16T</span><span><span class="lg-num" style="font-size:30px;color:var(--text);">{{ cpuCur }}</span><span style="font-size:13px;color:var(--text-3);">%</span></span></div>
+              <div class="lg-track" style="height:10px;"><div class="lg-fill" style="width:{{ cpuBarW }};background:linear-gradient(90deg,rgba(var(--accent-rgb),0.7),var(--accent));"></div></div>
+            </div>
+            <div style="flex:1;min-width:150px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;"><span class="lg-sub">内存 · {{ memUsedLabel }}</span><span><span class="lg-num" style="font-size:30px;color:var(--text);">{{ memPct }}</span><span style="font-size:13px;color:var(--text-3);">%</span></span></div>
+              <div class="lg-track" style="height:10px;"><div class="lg-fill" style="width:{{ memBarW }};background:linear-gradient(90deg,rgba(var(--accent-rgb),0.5),var(--info));"></div></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="lg-chip" style="flex-direction:row;align-items:center;justify-content:space-between;padding:9px 12px;"><span style="font-size:12px;color:var(--text-2);">CPU 温度</span><span style="font-size:13px;font-weight:600;color:{{ tempColor }};">{{ temp }}°C</span></div>
+            <div class="lg-chip" style="flex-direction:row;align-items:center;justify-content:space-between;padding:9px 12px;"><span style="font-size:12px;color:var(--text-2);">负载</span><span style="font-size:13px;font-weight:600;color:var(--text);">{{ loadStr }}</span></div>
+            <div class="lg-chip" style="flex-direction:row;align-items:center;justify-content:space-between;padding:9px 12px;"><span style="font-size:12px;color:var(--text-2);">Swap</span><span style="font-size:13px;font-weight:600;color:var(--text);">{{ swapStr }}</span></div>
+            <div class="lg-chip" style="flex-direction:row;align-items:center;justify-content:space-between;padding:9px 12px;"><span style="font-size:12px;color:var(--text-2);">进程数</span><span style="font-size:13px;font-weight:600;color:var(--text);">{{ procs }}</span></div>
+          </div>
+          <div class="lg-chart" style="height:56px;">
+            <svg width="100%" height="56" viewBox="0 0 200 46" preserveAspectRatio="none" style="display:block;"><path d="{{ cpuArea }}" fill="rgba(var(--accent-rgb),0.14)"></path><path d="{{ cpuLine }}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg>
+            <span class="lg-sub" style="position:absolute;left:11px;top:8px;">CPU 历史</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:11px;">
+            <sc-for list="{{ disks }}" as="d" hint-placeholder-count="3">
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span style="color:var(--text-2);font-weight:550;">{{ d.name }}</span><span style="color:var(--text-3);">{{ d.usedLabel }} / {{ d.totalLabel }} · {{ d.pct }}%</span></div><div class="lg-track" style="height:7px;"><div class="lg-fill" style="width:{{ d.w }};background:{{ d.barColor }};"></div></div></div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <!-- NETWORK -->
+      <div class="lg-card lg-panel" data-id="network" data-screen-label="网络状况卡片" draggable="true" onDragStart="{{ onDragStart }}" onDragOver="{{ onDragOver }}" onDrop="{{ onDrop }}" onDragEnd="{{ onDragEnd }}" style="grid-column:span 5;cursor:grab;">
+        <div class="lg-head"><span class="lg-grip"></span><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#34c759,#16a34a);">N</span><span class="lg-title">网络状况</span><span class="lg-sub">Network</span><span style="flex:1;"></span><button onClick="{{ goNetwork }}" class="lg-btn">详情</button><button onClick="{{ removeModule }}" data-mod="network" class="lg-x">×</button></div>
+        <div class="lg-body">
+          <div style="display:flex;gap:24px;flex-wrap:wrap;">
+            <div><div style="display:flex;align-items:baseline;gap:4px;"><span style="color:var(--ok);font-size:15px;">↓</span><span class="lg-num" style="font-size:27px;color:var(--text);">{{ ndCur }}</span><span style="font-size:11px;color:var(--text-3);">Mbps</span></div><div class="lg-sub" style="margin-top:5px;">下行 download</div></div>
+            <div><div style="display:flex;align-items:baseline;gap:4px;"><span style="color:var(--info);font-size:15px;">↑</span><span class="lg-num" style="font-size:27px;color:var(--text);">{{ nuCur }}</span><span style="font-size:11px;color:var(--text-3);">Mbps</span></div><div class="lg-sub" style="margin-top:5px;">上行 upload</div></div>
+          </div>
+          <div class="lg-chart" style="height:96px;">
+            <svg width="100%" height="96" viewBox="0 0 260 72" preserveAspectRatio="none" style="display:block;"><path d="{{ ndArea }}" fill="rgba(var(--ok-rgb),0.10)"></path><path d="{{ ndLine }}" fill="none" stroke="var(--ok)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path><path d="{{ nuLine }}" fill="none" stroke="var(--info)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div class="lg-chip" style="flex:1;min-width:100px;"><span class="lg-sub">公网 IP</span><span style="font-size:13px;font-weight:600;color:var(--accent);">{{ pubIp }}</span></div>
+            <div class="lg-chip" style="flex:1;min-width:84px;"><span class="lg-sub">连接</span><span style="font-size:13px;font-weight:600;color:var(--text);">{{ conns }}</span></div>
+            <div class="lg-chip" style="flex:1;min-width:84px;"><span class="lg-sub">今日</span><span style="font-size:13px;font-weight:600;color:var(--text);">{{ netToday }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLASH -->
+      <div class="lg-card lg-panel" data-id="clash" data-screen-label="Clash 卡片" draggable="true" onDragStart="{{ onDragStart }}" onDragOver="{{ onDragOver }}" onDrop="{{ onDrop }}" onDragEnd="{{ onDragEnd }}" style="grid-column:span 4;cursor:grab;">
+        <div class="lg-head"><span class="lg-grip"></span><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#bf5af2,#8b5cf6);">C</span><span class="lg-title">Clash</span><span class="lg-sub">Proxy</span><span style="flex:1;"></span><button onClick="{{ goNetwork }}" class="lg-btn">详情</button><button onClick="{{ removeModule }}" data-mod="clash" class="lg-x">×</button></div>
+        <div class="lg-body">
+          <div class="lg-seg">
+            <sc-for list="{{ modes }}" as="m" hint-placeholder-count="3">
+              <button onClick="{{ setMode }}" data-mode="{{ m.key }}" class="lg-segb" style="background:{{ m.bg }};color:{{ m.fg }};">{{ m.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <div class="lg-chip" style="flex:1;border-color:rgba(var(--accent-rgb),0.4);"><span class="lg-sub">当前节点</span><span style="font-size:13px;font-weight:600;color:var(--accent);">{{ activeNode }}</span><span style="font-size:11px;color:var(--ok);">{{ activeLat }} ms</span></div>
+            <div style="display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:92px;"><div style="display:flex;align-items:baseline;gap:4px;"><span style="color:var(--info);font-size:12px;">↑</span><span class="lg-num" style="font-size:15px;color:var(--text);">{{ clashUp }}</span><span style="font-size:9px;color:var(--text-3);">MB/s</span></div><div style="display:flex;align-items:baseline;gap:4px;"><span style="color:var(--ok);font-size:12px;">↓</span><span class="lg-num" style="font-size:15px;color:var(--text);">{{ clashDown }}</span><span style="font-size:9px;color:var(--text-3);">MB/s</span></div></div>
+          </div>
+          <div class="lg-scroll" style="display:flex;flex-direction:column;gap:2px;max-height:196px;overflow-y:auto;">
+            <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="5">
+              <button onClick="{{ switchNode }}" data-node="{{ n.name }}" class="lg-row" style="width:100%;text-align:left;border:none;cursor:pointer;background:{{ n.rowBg }};">
+                <span class="lg-dot" style="width:8px;height:8px;background:{{ n.dotColor }};"></span>
+                <span style="flex:1;font-size:13px;font-weight:550;color:{{ n.nameColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ n.name }}</span>
+                <sc-if value="{{ n.active }}" hint-placeholder-val="{{ false }}"><span style="font-size:9px;font-weight:700;color:var(--accent);background:rgba(var(--accent-rgb),0.16);padding:2px 7px;border-radius:999px;">USE</span></sc-if>
+                <span style="font-size:12px;color:{{ n.latColor }};flex-shrink:0;width:52px;text-align:right;">{{ n.latLabel }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOCKER -->
+      <div class="lg-card lg-panel" data-id="docker" data-screen-label="Docker 卡片" draggable="true" onDragStart="{{ onDragStart }}" onDragOver="{{ onDragOver }}" onDrop="{{ onDrop }}" onDragEnd="{{ onDragEnd }}" style="grid-column:span 4;cursor:grab;">
+        <div class="lg-head"><span class="lg-grip"></span><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#0aa6ff,#0a84ff);">D</span><span class="lg-title">Docker</span><span style="font-size:11px;font-weight:600;color:var(--ok);">{{ dockRunning }}/{{ dockTotal }}</span><span style="flex:1;"></span><button onClick="{{ goDocker }}" class="lg-btn">详情</button><button onClick="{{ removeModule }}" data-mod="docker" class="lg-x">×</button></div>
+        <div class="lg-body">
+          <div style="display:flex;gap:10px;">
+            <div class="lg-chip" style="flex:1;"><span class="lg-sub">合计 CPU</span><span class="lg-num" style="font-size:16px;color:var(--text);">{{ dockCpu }}<span style="font-size:11px;color:var(--text-3);font-weight:400;"> %</span></span></div>
+            <div class="lg-chip" style="flex:1;"><span class="lg-sub">合计内存</span><span class="lg-num" style="font-size:16px;color:var(--text);">{{ dockMem }}<span style="font-size:11px;color:var(--text-3);font-weight:400;"> MB</span></span></div>
+          </div>
+          <div class="lg-scroll" style="display:flex;flex-direction:column;gap:2px;max-height:292px;overflow-y:auto;">
+            <sc-for list="{{ containers }}" as="c" hint-placeholder-count="6">
+              <div class="lg-row" style="padding:9px 8px;">
+                <span class="lg-dot" style="width:9px;height:9px;background:{{ c.statusColor }};"></span>
+                <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:550;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ c.name }}</div><div style="font-size:10px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ c.image }}</div></div>
+                <div style="text-align:right;flex-shrink:0;width:46px;"><div style="font-size:12px;color:var(--text-2);">{{ c.cpuLabel }}%</div><div style="font-size:10px;color:var(--text-3);">{{ c.memLabel }}</div></div>
+                <sc-if value="{{ c.idle }}" hint-placeholder-val="{{ true }}"><button onClick="{{ restart }}" data-name="{{ c.name }}" class="lg-btn" style="flex-shrink:0;padding:5px 10px;">↻</button></sc-if>
+                <sc-if value="{{ c.busy }}" hint-placeholder-val="{{ false }}"><span class="lg-spin" style="flex-shrink:0;width:13px;height:13px;margin:0 9px;"></span></sc-if>
+                <sc-if value="{{ c.done }}" hint-placeholder-val="{{ false }}"><span style="flex-shrink:0;padding:0 8px;color:var(--ok);font-size:14px;">✓</span></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <!-- WIREGUARD -->
+      <div class="lg-card lg-panel" data-id="wireguard" data-screen-label="WireGuard 卡片" draggable="true" onDragStart="{{ onDragStart }}" onDragOver="{{ onDragOver }}" onDrop="{{ onDrop }}" onDragEnd="{{ onDragEnd }}" style="grid-column:span 4;cursor:grab;">
+        <div class="lg-head"><span class="lg-grip"></span><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#ff6482,#ff375f);">W</span><span class="lg-title">WireGuard</span><span class="lg-sub">wg0</span><span style="flex:1;"></span><button onClick="{{ goNetwork }}" class="lg-btn">详情</button><button onClick="{{ removeModule }}" data-mod="wireguard" class="lg-x">×</button></div>
+        <div class="lg-body">
+          <div class="lg-chip" style="flex-direction:row;align-items:center;gap:11px;">
+            <span class="lg-dot" style="width:10px;height:10px;background:{{ wgStatusColor }};"></span>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:var(--text);">{{ wgStatusLabel }}</div><div style="font-size:11px;color:var(--text-3);margin-top:2px;">{{ peersOnline }} 个对端在线</div></div>
+            <button onClick="{{ toggleWg }}" class="lg-switch" style="width:44px;height:26px;background:{{ wgTrackBg }};"><span class="lg-knob" style="left:{{ wgKnobX }};width:22px;height:22px;"></span></button>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <div class="lg-chip" style="flex:1;"><span class="lg-sub">总接收</span><span style="font-size:14px;font-weight:600;color:var(--ok);">↓ {{ wgRx }} G</span></div>
+            <div class="lg-chip" style="flex:1;"><span class="lg-sub">总发送</span><span style="font-size:14px;font-weight:600;color:var(--info);">↑ {{ wgTx }} G</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <sc-for list="{{ peers }}" as="p" hint-placeholder-count="4">
+              <div class="lg-row" style="padding:8px;">
+                <span class="lg-dot" style="width:8px;height:8px;background:{{ p.dot }};"></span>
+                <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:550;color:{{ p.nameColor }};">{{ p.name }}</div><div style="font-size:10px;color:var(--text-3);">{{ p.endpoint }} · {{ p.hs }}</div></div>
+                <div style="text-align:right;flex-shrink:0;"><div style="font-size:11px;color:var(--text-2);">↓{{ p.rxLabel }}</div><div style="font-size:11px;color:var(--text-3);">↑{{ p.txLabel }}</div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTOMATION -->
+      <div class="lg-card lg-panel" data-id="automation" data-screen-label="自动化卡片" draggable="true" onDragStart="{{ onDragStart }}" onDragOver="{{ onDragOver }}" onDrop="{{ onDrop }}" onDragEnd="{{ onDragEnd }}" style="grid-column:span 4;cursor:grab;">
+        <div class="lg-head"><span class="lg-grip"></span><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#ffa00a,#ff7a00);">A</span><span class="lg-title">自动化</span><span class="lg-sub">Cron</span><span style="flex:1;"></span><button onClick="{{ goAuto }}" class="lg-btn">详情</button><button onClick="{{ removeModule }}" data-mod="automation" class="lg-x">×</button></div>
+        <div class="lg-body">
+          <div class="lg-chip" style="gap:9px;border-color:rgba(var(--accent-rgb),0.4);">
+            <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;font-weight:700;color:var(--accent);">DDNS</span><span class="lg-sub" style="padding:2px 8px;border:1px solid var(--edge);border-radius:999px;">{{ ddns.provider }}</span><span style="flex:1;"></span>
+              <sc-if value="{{ ddnsIdle }}" hint-placeholder-val="{{ true }}"><button onClick="{{ refreshDDNS }}" class="lg-btn lg-btn-acc">刷新</button></sc-if>
+              <sc-if value="{{ ddnsBusy }}" hint-placeholder-val="{{ false }}"><span class="lg-spin" style="width:13px;height:13px;margin:0 9px;"></span></sc-if>
+              <sc-if value="{{ ddnsDone }}" hint-placeholder-val="{{ false }}"><span style="color:var(--ok);font-size:12px;">✓ 已更新</span></sc-if>
+            </div>
+            <div style="font-size:14px;font-weight:600;color:var(--text);">{{ ddns.domain }}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:13px;color:var(--text-2);">→ {{ ddns.ip }}</span><span style="font-size:11px;color:var(--text-3);">{{ ddns.last }}</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="5">
+              <div class="lg-chip" style="gap:8px;padding:11px 12px;">
+                <div style="display:flex;align-items:center;gap:9px;"><span class="lg-dot" style="width:8px;height:8px;background:{{ j.statusColor }};"></span><span style="flex:1;font-size:13px;font-weight:550;color:var(--text);">{{ j.name }}</span><button onClick="{{ toggleAuto }}" data-job="{{ j.id }}" title="自动执行" class="lg-switch" style="width:42px;height:26px;background:{{ j.trackBg }};"><span class="lg-knob" style="left:{{ j.knobX }};width:22px;height:22px;"></span></button></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--text-3);">{{ j.sched }}</span><span style="color:var(--text-3);font-size:9px;">·</span><span style="font-size:11px;color:var(--text-3);">{{ j.last }}</span><span style="flex:1;"></span>
+                  <sc-if value="{{ j.idle }}" hint-placeholder-val="{{ true }}"><button onClick="{{ runJob }}" data-job="{{ j.id }}" class="lg-btn">执行</button></sc-if>
+                  <sc-if value="{{ j.busy }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--accent);"><span class="lg-spin" style="width:12px;height:12px;"></span>执行中</span></sc-if>
+                  <sc-if value="{{ j.done }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:var(--ok);">✓ 完成</span></sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEALTH -->
+      <div class="lg-card lg-panel" data-id="health" data-screen-label="健康检测卡片" draggable="true" onDragStart="{{ onDragStart }}" onDragOver="{{ onDragOver }}" onDrop="{{ onDrop }}" onDragEnd="{{ onDragEnd }}" style="grid-column:span 8;cursor:grab;">
+        <div class="lg-head"><span class="lg-grip"></span><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#30d158,#28b34a);">H</span><span class="lg-title">健康检测</span><span class="lg-sub">Uptime</span><span style="flex:1;"></span><button onClick="{{ goHealth }}" class="lg-btn">详情</button><button onClick="{{ removeModule }}" data-mod="health" class="lg-x">×</button></div>
+        <div class="lg-body">
+          <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--sep);padding-bottom:14px;">
+            <div><div style="display:flex;align-items:baseline;gap:4px;"><span class="lg-num" style="font-size:40px;color:var(--ok);">{{ healthLabel }}</span><span style="font-size:15px;color:var(--text-3);">%</span></div><div class="lg-sub" style="margin-top:5px;">整体可用性</div></div>
+            <div style="flex:1;min-width:160px;"><div style="font-size:16px;font-weight:600;color:var(--text);">{{ okCount }}/{{ svcTotal }} 服务正常运行</div><div class="lg-sub" style="margin-top:6px;">近 32 次探测 · 30s 周期</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:11px;">
+            <sc-for list="{{ services }}" as="sv" hint-placeholder-count="6">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span class="lg-dot" style="width:9px;height:9px;background:{{ sv.statusColor }};"></span>
+                <span style="width:150px;font-size:13px;font-weight:550;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;">{{ sv.name }}</span>
+                <div style="flex:1;display:flex;gap:2px;align-items:flex-end;min-width:0;height:18px;">
+                  <sc-for list="{{ sv.bars }}" as="b" hint-placeholder-count="32"><span style="flex:1;min-width:2px;height:18px;border-radius:2px;background:{{ b.color }};"></span></sc-for>
+                </div>
+                <span style="width:58px;text-align:right;font-size:12px;color:var(--text-2);flex-shrink:0;">{{ sv.uptimeLabel }}</span>
+                <span style="width:54px;text-align:right;font-size:12px;color:{{ sv.latColor }};flex-shrink:0;">{{ sv.latLabel }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ============================================================ SYSTEM PAGE ============================================================ -->
+  <sc-if value="{{ isSystem }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="02 系统详情">
+    <div style="display:flex;align-items:center;gap:14px;margin:4px 2px 22px;"><span style="font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),0.7));padding:5px 12px;border-radius:999px;letter-spacing:.04em;box-shadow:0 6px 16px -4px rgba(var(--accent-rgb),0.55);">02</span><div><div style="font-size:26px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:var(--text);">系统详情</div><div class="lg-sub" style="margin-top:7px;">CPU · 内存 · 磁盘 · 进程 · 实时遥测</div></div></div>
+    <div class="lg-pagegrid">
+
+      <div class="lg-panel" style="grid-column:span 8;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#0a84ff,#0060df);">C</span><span class="lg-title">CPU 使用率</span><span class="lg-sub">8C / 16T</span><span style="flex:1;"></span>
+          <div style="display:flex;gap:20px;">
+            <div style="text-align:right;"><div class="lg-sub">当前</div><div class="lg-num" style="font-size:16px;color:var(--accent);">{{ cpuCur }}%</div></div>
+            <div style="text-align:right;"><div class="lg-sub">均值</div><div class="lg-num" style="font-size:16px;color:var(--text-2);">{{ cpuAvg }}%</div></div>
+            <div style="text-align:right;"><div class="lg-sub">峰值</div><div class="lg-num" style="font-size:16px;color:var(--warn);">{{ cpuPeak }}%</div></div>
+          </div>
+        </div>
+        <div class="lg-body">
+          <div class="lg-chart" style="height:158px;">
+            <svg width="100%" height="158" viewBox="0 0 200 46" preserveAspectRatio="none" style="display:block;"><path d="{{ cpuArea }}" fill="rgba(var(--accent-rgb),0.14)"></path><path d="{{ cpuLine }}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg>
+          </div>
+          <div>
+            <div class="lg-sub" style="margin-bottom:11px;">每核心负载 · 16 线程</div>
+            <div style="display:grid;grid-template-columns:repeat(16,1fr);gap:6px;align-items:end;height:88px;padding-bottom:6px;">
+              <sc-for list="{{ cores }}" as="c" hint-placeholder-count="16">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;"><div style="width:100%;height:{{ c.h }};min-height:4px;border-radius:4px;background:{{ c.color }};transition:height .5s;"></div><span style="font-size:8px;color:var(--text-3);">{{ c.i }}</span></div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg-panel" style="grid-column:span 4;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#0a84ff,#0060df);">M</span><span class="lg-title">内存</span><span class="lg-sub">32 GB</span></div>
+        <div class="lg-body">
+          <div style="display:flex;align-items:baseline;gap:6px;"><span class="lg-num" style="font-size:40px;color:var(--text);">{{ memPct }}</span><span style="font-size:16px;color:var(--text-3);">%</span><span style="flex:1;"></span><span style="font-size:13px;color:var(--text-3);">{{ memUsedLabel }}</span></div>
+          <div style="display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--track);"><div style="width:{{ memUsedW }};background:var(--info);"></div><div style="width:{{ memCachedW }};background:color-mix(in srgb, var(--info) 40%, transparent);"></div></div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div class="lg-chip" style="flex-direction:row;align-items:center;justify-content:space-between;padding:10px 12px;"><span style="font-size:12px;color:var(--text-2);"><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--info);margin-right:7px;"></span>已用</span><span style="font-size:13px;font-weight:600;color:var(--text);">{{ memUsedLabel2 }}</span></div>
+            <div class="lg-chip" style="flex-direction:row;align-items:center;justify-content:space-between;padding:10px 12px;"><span style="font-size:12px;color:var(--text-2);"><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:color-mix(in srgb, var(--info) 40%, transparent);margin-right:7px;"></span>缓存</span><span style="font-size:13px;font-weight:600;color:var(--text);">{{ memCachedLabel }}</span></div>
+            <div class="lg-chip" style="flex-direction:row;align-items:center;justify-content:space-between;padding:10px 12px;"><span style="font-size:12px;color:var(--text-2);"><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--track);margin-right:7px;"></span>空闲</span><span style="font-size:13px;font-weight:600;color:var(--text);">{{ memFreeLabel }}</span></div>
+            <div class="lg-chip" style="flex-direction:row;align-items:center;justify-content:space-between;padding:10px 12px;"><span style="font-size:12px;color:var(--text-2);">Swap</span><span style="font-size:13px;font-weight:600;color:var(--text);">{{ swapStr }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg-panel" style="grid-column:span 5;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#ff6482,#ff375f);">T</span><span class="lg-title">温度与负载</span><span class="lg-sub">Sensors</span></div>
+        <div class="lg-body">
+          <div style="display:flex;gap:12px;">
+            <div class="lg-chip" style="flex:1;align-items:center;"><div style="font-size:30px;font-weight:700;letter-spacing:-0.02em;color:{{ tempColor }};line-height:1;">{{ temp }}<span style="font-size:14px;color:var(--text-3);">°C</span></div><div class="lg-sub">CPU 温度</div></div>
+            <div class="lg-chip" style="flex:1;align-items:center;"><div style="font-size:30px;font-weight:700;letter-spacing:-0.02em;color:var(--text);line-height:1;">{{ procs }}</div><div class="lg-sub">进程数</div></div>
+          </div>
+          <div class="lg-chip" style="flex-direction:row;justify-content:space-between;align-items:center;"><span class="lg-sub">系统负载 1 / 5 / 15</span><span style="font-size:14px;font-weight:600;color:var(--text);">{{ loadStr }}</span></div>
+          <div class="lg-chip" style="flex-direction:row;justify-content:space-between;align-items:center;"><span class="lg-sub">内核</span><span style="font-size:13px;color:var(--text);">{{ kernel }}</span></div>
+          <div class="lg-chip" style="flex-direction:row;justify-content:space-between;align-items:center;"><span class="lg-sub">运行时长</span><span style="font-size:13px;font-weight:600;color:var(--accent);">{{ uptime }}</span></div>
+        </div>
+      </div>
+
+      <div class="lg-panel" style="grid-column:span 7;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#8b5cf6,#bf5af2);">P</span><span class="lg-title">进程 TOP</span><span class="lg-sub">Processes</span></div>
+        <div class="lg-body" style="gap:2px;">
+          <div style="display:grid;grid-template-columns:58px 1.6fr 84px 1fr 84px;gap:12px;padding:0 8px 8px;font-size:10px;font-weight:600;letter-spacing:.4px;color:var(--text-3);text-transform:uppercase;"><span>PID</span><span>进程</span><span>用户</span><span>CPU</span><span style="text-align:right;">内存</span></div>
+          <sc-for list="{{ processes }}" as="p" hint-placeholder-count="8">
+            <div class="lg-row" style="display:grid;grid-template-columns:58px 1.6fr 84px 1fr 84px;gap:12px;align-items:center;padding:9px 8px;">
+              <span style="font-size:12px;color:var(--text-3);">{{ p.pid }}</span>
+              <span style="font-size:13px;font-weight:550;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.name }}</span>
+              <span style="font-size:12px;color:var(--text-3);">{{ p.user }}</span>
+              <div style="display:flex;align-items:center;gap:8px;"><div class="lg-track" style="flex:1;height:5px;"><div class="lg-fill" style="width:{{ p.w }};background:var(--accent);"></div></div><span style="font-size:12px;color:var(--text-2);width:32px;">{{ p.cpuLabel }}</span></div>
+              <span style="text-align:right;font-size:12px;color:var(--text-2);">{{ p.memLabel }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="lg-panel" style="grid-column:span 12;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#0aa6ff,#0a84ff);">D</span><span class="lg-title">磁盘</span><span class="lg-sub">Storage</span></div>
+        <div class="lg-body">
+          <sc-for list="{{ disks }}" as="d" hint-placeholder-count="3">
+            <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--text);font-weight:550;">{{ d.name }}</span><span style="color:var(--text-3);">{{ d.usedLabel }} / {{ d.totalLabel }} · {{ d.pct }}%</span></div><div class="lg-track" style="height:9px;"><div class="lg-fill" style="width:{{ d.w }};background:{{ d.barColor }};"></div></div></div>
+          </sc-for>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ============================================================ NETWORK PAGE ============================================================ -->
+  <sc-if value="{{ isNetwork }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="03 网络与代理">
+    <div style="display:flex;align-items:center;gap:14px;margin:4px 2px 22px;"><span style="font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),0.7));padding:5px 12px;border-radius:999px;letter-spacing:.04em;box-shadow:0 6px 16px -4px rgba(var(--accent-rgb),0.55);">03</span><div><div style="font-size:26px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:var(--text);">网络与代理</div><div class="lg-sub" style="margin-top:7px;">吞吐 · Clash · WireGuard</div></div></div>
+    <div class="lg-pagegrid">
+
+      <div class="lg-panel" style="grid-column:span 12;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#34c759,#16a34a);">N</span><span class="lg-title">实时吞吐</span><span class="lg-sub">eth0</span><span style="flex:1;"></span>
+          <div style="display:flex;gap:20px;">
+            <div style="text-align:right;"><div style="display:flex;align-items:baseline;gap:4px;justify-content:flex-end;"><span style="color:var(--ok);">↓</span><span class="lg-num" style="font-size:20px;color:var(--text);">{{ ndCur }}</span><span style="font-size:10px;color:var(--text-3);">Mbps</span></div><div class="lg-sub" style="margin-top:3px;">下行</div></div>
+            <div style="text-align:right;"><div style="display:flex;align-items:baseline;gap:4px;justify-content:flex-end;"><span style="color:var(--info);">↑</span><span class="lg-num" style="font-size:20px;color:var(--text);">{{ nuCur }}</span><span style="font-size:10px;color:var(--text-3);">Mbps</span></div><div class="lg-sub" style="margin-top:3px;">上行</div></div>
+          </div>
+        </div>
+        <div class="lg-body">
+          <div class="lg-chart" style="height:176px;">
+            <svg width="100%" height="176" viewBox="0 0 260 72" preserveAspectRatio="none" style="display:block;"><path d="{{ ndArea }}" fill="rgba(var(--ok-rgb),0.10)"></path><path d="{{ ndLine }}" fill="none" stroke="var(--ok)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path><path d="{{ nuLine }}" fill="none" stroke="var(--info)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div class="lg-chip" style="flex:1;min-width:120px;"><span class="lg-sub">公网 IP</span><span style="font-size:14px;font-weight:600;color:var(--accent);">{{ pubIp }}</span></div>
+            <div class="lg-chip" style="flex:1;min-width:120px;"><span class="lg-sub">网关</span><span style="font-size:14px;font-weight:600;color:var(--text);">192.168.1.1</span></div>
+            <div class="lg-chip" style="flex:1;min-width:120px;"><span class="lg-sub">活动连接</span><span style="font-size:14px;font-weight:600;color:var(--text);">{{ conns }}</span></div>
+            <div class="lg-chip" style="flex:1;min-width:120px;"><span class="lg-sub">今日流量</span><span style="font-size:14px;font-weight:600;color:var(--text);">{{ netToday }}</span></div>
+            <div class="lg-chip" style="flex:1;min-width:120px;"><span class="lg-sub">累计流量</span><span style="font-size:14px;font-weight:600;color:var(--text);">4.2 TB</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg-panel" style="grid-column:span 6;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#bf5af2,#8b5cf6);">C</span><span class="lg-title">Clash 代理</span><span class="lg-sub">{{ mode }}</span><span style="flex:1;"></span><div style="display:flex;align-items:baseline;gap:4px;"><span style="color:var(--ok);font-size:12px;">↓</span><span class="lg-num" style="font-size:14px;color:var(--text);">{{ clashDown }}</span><span style="font-size:9px;color:var(--text-3);">MB/s</span></div></div>
+        <div class="lg-body">
+          <div class="lg-seg">
+            <sc-for list="{{ modes }}" as="m" hint-placeholder-count="3">
+              <button onClick="{{ setMode }}" data-mode="{{ m.key }}" class="lg-segb" style="padding:9px;background:{{ m.bg }};color:{{ m.fg }};">{{ m.label }}</button>
+            </sc-for>
+          </div>
+          <div class="lg-scroll" style="display:flex;flex-direction:column;gap:2px;max-height:350px;overflow-y:auto;">
+            <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="6">
+              <button onClick="{{ switchNode }}" data-node="{{ n.name }}" class="lg-row" style="width:100%;text-align:left;border:none;cursor:pointer;background:{{ n.rowBg }};padding:11px 8px;">
+                <span class="lg-dot" style="width:8px;height:8px;background:{{ n.dotColor }};"></span>
+                <span style="flex:1;font-size:13px;font-weight:550;color:{{ n.nameColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ n.name }}</span>
+                <sc-if value="{{ n.active }}" hint-placeholder-val="{{ false }}"><span style="font-size:9px;font-weight:700;color:var(--accent);background:rgba(var(--accent-rgb),0.16);padding:2px 8px;border-radius:999px;">使用中</span></sc-if>
+                <span style="font-size:12px;color:{{ n.latColor }};flex-shrink:0;width:60px;text-align:right;">{{ n.latLabel }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg-panel" style="grid-column:span 6;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#ff6482,#ff375f);">W</span><span class="lg-title">WireGuard</span><span class="lg-sub">wg0</span><span style="flex:1;"></span><button onClick="{{ toggleWg }}" class="lg-switch" style="width:44px;height:26px;background:{{ wgTrackBg }};"><span class="lg-knob" style="left:{{ wgKnobX }};width:22px;height:22px;"></span></button></div>
+        <div class="lg-body">
+          <div class="lg-chip" style="flex-direction:row;align-items:center;gap:10px;"><span class="lg-dot" style="width:10px;height:10px;background:{{ wgStatusColor }};"></span><div><div style="font-size:13px;font-weight:600;color:var(--text);">{{ wgStatusLabel }}</div><div style="font-size:11px;color:var(--text-3);margin-top:2px;">{{ peersOnline }} 对端在线</div></div></div>
+          <div style="display:flex;gap:12px;">
+            <div class="lg-chip" style="flex:1;"><span class="lg-sub">总接收</span><span style="font-size:15px;font-weight:600;color:var(--ok);">↓ {{ wgRx }} G</span></div>
+            <div class="lg-chip" style="flex:1;"><span class="lg-sub">总发送</span><span style="font-size:15px;font-weight:600;color:var(--info);">↑ {{ wgTx }} G</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <sc-for list="{{ peers }}" as="p" hint-placeholder-count="4">
+              <div class="lg-row" style="padding:10px 8px;">
+                <span class="lg-dot" style="width:8px;height:8px;background:{{ p.dot }};"></span>
+                <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:550;color:{{ p.nameColor }};">{{ p.name }}</div><div style="font-size:10px;color:var(--text-3);">{{ p.endpoint }} · {{ p.hs }}</div></div>
+                <div style="text-align:right;flex-shrink:0;"><div style="font-size:11px;color:var(--text-2);">↓{{ p.rxLabel }}</div><div style="font-size:11px;color:var(--text-3);">↑{{ p.txLabel }}</div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ============================================================ DOCKER PAGE ============================================================ -->
+  <sc-if value="{{ isDocker }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="04 容器">
+    <div style="display:flex;align-items:center;gap:14px;margin:4px 2px 22px;"><span style="font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),0.7));padding:5px 12px;border-radius:999px;letter-spacing:.04em;box-shadow:0 6px 16px -4px rgba(var(--accent-rgb),0.55);">04</span><div><div style="font-size:26px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:var(--text);">容器</div><div class="lg-sub" style="margin-top:7px;">Docker · {{ dockRunning }}/{{ dockTotal }} 运行中</div></div></div>
+    <div class="lg-pagegrid">
+
+      <div style="grid-column:span 12;display:flex;gap:14px;flex-wrap:wrap;">
+        <div class="lg-panel" style="flex:1;min-width:130px;"><div class="lg-body"><span class="lg-sub">运行中</span><div class="lg-num" style="font-size:26px;color:var(--ok);">{{ dockRunning }}<span style="font-size:14px;color:var(--text-3);">/{{ dockTotal }}</span></div></div></div>
+        <div class="lg-panel" style="flex:1;min-width:130px;"><div class="lg-body"><span class="lg-sub">合计 CPU</span><div class="lg-num" style="font-size:26px;color:var(--text);">{{ dockCpu }}<span style="font-size:14px;color:var(--text-3);">%</span></div></div></div>
+        <div class="lg-panel" style="flex:1;min-width:130px;"><div class="lg-body"><span class="lg-sub">合计内存</span><div class="lg-num" style="font-size:26px;color:var(--text);">{{ dockMem }}<span style="font-size:14px;color:var(--text-3);">MB</span></div></div></div>
+        <div class="lg-panel" style="flex:1;min-width:130px;"><div class="lg-body"><span class="lg-sub">镜像</span><div class="lg-num" style="font-size:26px;color:var(--text);">24</div></div></div>
+        <div class="lg-panel" style="flex:1;min-width:130px;"><div class="lg-body"><span class="lg-sub">数据卷</span><div class="lg-num" style="font-size:26px;color:var(--text);">11</div></div></div>
+      </div>
+
+      <div class="lg-panel" style="grid-column:span 12;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#0aa6ff,#0a84ff);">D</span><span class="lg-title">容器列表</span><span class="lg-sub">Containers</span></div>
+        <div class="lg-body" style="gap:2px;">
+          <div style="display:grid;grid-template-columns:1.4fr 1.4fr 110px 90px 110px 70px 80px;gap:12px;padding:0 8px 8px;font-size:10px;font-weight:600;letter-spacing:.4px;color:var(--text-3);text-transform:uppercase;"><span>名称</span><span>镜像</span><span>CPU</span><span>内存</span><span>端口</span><span>运行</span><span style="text-align:right;">操作</span></div>
+          <sc-for list="{{ containers }}" as="c" hint-placeholder-count="7">
+            <div class="lg-row" style="display:grid;grid-template-columns:1.4fr 1.4fr 110px 90px 110px 70px 80px;gap:12px;align-items:center;padding:11px 8px;">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0;"><span class="lg-dot" style="width:9px;height:9px;background:{{ c.statusColor }};"></span><span style="font-size:13px;font-weight:550;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ c.name }}</span></div>
+              <span style="font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ c.image }}</span>
+              <div style="display:flex;align-items:center;gap:8px;"><div class="lg-track" style="flex:1;height:5px;"><div class="lg-fill" style="width:{{ c.cpuW }};background:var(--accent);"></div></div><span style="font-size:12px;color:var(--text-2);width:34px;">{{ c.cpuLabel }}</span></div>
+              <span style="font-size:12px;color:var(--text-2);">{{ c.memLabel }}</span>
+              <span style="font-size:12px;color:var(--info);">{{ c.port }}</span>
+              <span style="font-size:12px;color:var(--text-3);">{{ c.up }}</span>
+              <div style="text-align:right;">
+                <sc-if value="{{ c.idle }}" hint-placeholder-val="{{ true }}"><button onClick="{{ restart }}" data-name="{{ c.name }}" class="lg-btn" style="padding:5px 11px;">↻</button></sc-if>
+                <sc-if value="{{ c.busy }}" hint-placeholder-val="{{ false }}"><span class="lg-spin" style="width:13px;height:13px;"></span></sc-if>
+                <sc-if value="{{ c.done }}" hint-placeholder-val="{{ false }}"><span style="color:var(--ok);font-size:14px;">✓</span></sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ============================================================ HEALTH PAGE ============================================================ -->
+  <sc-if value="{{ isHealth }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="05 服务监控">
+    <div style="display:flex;align-items:center;gap:14px;margin:4px 2px 22px;"><span style="font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),0.7));padding:5px 12px;border-radius:999px;letter-spacing:.04em;box-shadow:0 6px 16px -4px rgba(var(--accent-rgb),0.55);">05</span><div><div style="font-size:26px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:var(--text);">服务监控</div><div class="lg-sub" style="margin-top:7px;">可用性 · 延迟 · 事件日志</div></div></div>
+    <div class="lg-pagegrid">
+
+      <div class="lg-panel" style="grid-column:span 4;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#30d158,#28b34a);">H</span><span class="lg-title">整体可用性</span><span class="lg-sub">SLA</span></div>
+        <div class="lg-body" style="align-items:center;text-align:center;">
+          <div style="display:flex;align-items:baseline;gap:4px;margin-top:6px;"><span class="lg-num" style="font-size:54px;color:var(--ok);">{{ healthLabel }}</span><span style="font-size:18px;color:var(--text-3);">%</span></div>
+          <div style="font-size:13px;font-weight:550;color:var(--text-2);">{{ okCount }}/{{ svcTotal }} 服务正常</div>
+          <div style="display:flex;gap:10px;width:100%;margin-top:4px;">
+            <div class="lg-chip" style="flex:1;align-items:center;"><span class="lg-sub">探测周期</span><span style="font-size:14px;font-weight:600;color:var(--text);">30s</span></div>
+            <div class="lg-chip" style="flex:1;align-items:center;"><span class="lg-sub">告警</span><span style="font-size:14px;font-weight:600;color:var(--warn);">1</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg-panel" style="grid-column:span 8;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#f59e0b,#ff7a00);">!</span><span class="lg-title">事件日志</span><span class="lg-sub">Incidents</span></div>
+        <div class="lg-body" style="gap:2px;">
+          <sc-for list="{{ incidents }}" as="ev" hint-placeholder-count="5">
+            <div class="lg-row" style="padding:11px 8px;">
+              <span class="lg-dot" style="width:8px;height:8px;background:{{ ev.color }};"></span>
+              <span style="width:92px;font-size:12px;color:var(--text-3);flex-shrink:0;">{{ ev.time }}</span>
+              <span style="width:130px;font-size:13px;font-weight:550;color:var(--text);flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ev.svc }}</span>
+              <span style="flex:1;font-size:13px;color:var(--text-2);">{{ ev.msg }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="lg-panel" style="grid-column:span 12;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#30d158,#28b34a);">U</span><span class="lg-title">服务可用性</span><span class="lg-sub">近 32 次探测</span></div>
+        <div class="lg-body">
+          <sc-for list="{{ services }}" as="sv" hint-placeholder-count="6">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="lg-dot" style="width:9px;height:9px;background:{{ sv.statusColor }};"></span>
+              <span style="width:170px;font-size:13px;font-weight:550;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;">{{ sv.name }}</span>
+              <div style="flex:1;display:flex;gap:2px;align-items:flex-end;min-width:0;height:22px;">
+                <sc-for list="{{ sv.bars }}" as="b" hint-placeholder-count="32"><span style="flex:1;min-width:2px;height:22px;border-radius:2px;background:{{ b.color }};"></span></sc-for>
+              </div>
+              <span style="width:64px;text-align:right;font-size:12px;color:var(--text-2);flex-shrink:0;">{{ sv.uptimeLabel }}</span>
+              <span style="width:58px;text-align:right;font-size:12px;color:{{ sv.latColor }};flex-shrink:0;">{{ sv.latLabel }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ============================================================ AUTOMATION PAGE ============================================================ -->
+  <sc-if value="{{ isAuto }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="06 自动化">
+    <div style="display:flex;align-items:center;gap:14px;margin:4px 2px 22px;"><span style="font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),0.7));padding:5px 12px;border-radius:999px;letter-spacing:.04em;box-shadow:0 6px 16px -4px rgba(var(--accent-rgb),0.55);">06</span><div><div style="font-size:26px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:var(--text);">自动化</div><div class="lg-sub" style="margin-top:7px;">DDNS · 计划任务 · 执行记录</div></div></div>
+    <div class="lg-pagegrid">
+
+      <div class="lg-panel" style="grid-column:span 5;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#ffa00a,#ff7a00);">A</span><span class="lg-title">DDNS</span><span class="lg-sub">{{ ddns.provider }}</span></div>
+        <div class="lg-body">
+          <div class="lg-chip" style="gap:11px;border-color:rgba(var(--accent-rgb),0.4);">
+            <div style="display:flex;align-items:center;"><span class="lg-sub">域名</span><span style="flex:1;"></span>
+              <sc-if value="{{ ddnsIdle }}" hint-placeholder-val="{{ true }}"><button onClick="{{ refreshDDNS }}" class="lg-btn lg-btn-acc">刷新</button></sc-if>
+              <sc-if value="{{ ddnsBusy }}" hint-placeholder-val="{{ false }}"><span class="lg-spin" style="width:13px;height:13px;"></span></sc-if>
+              <sc-if value="{{ ddnsDone }}" hint-placeholder-val="{{ false }}"><span style="color:var(--ok);font-size:12px;">✓ 已更新</span></sc-if>
+            </div>
+            <div style="font-size:17px;font-weight:600;color:var(--text);">{{ ddns.domain }}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--sep);padding-top:11px;"><span style="font-size:13px;font-weight:600;color:var(--accent);">→ {{ ddns.ip }}</span><span style="font-size:11px;color:var(--text-3);">{{ ddns.last }}</span></div>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <div class="lg-chip" style="flex:1;align-items:center;"><span class="lg-sub">同步周期</span><span style="font-size:13px;font-weight:600;color:var(--text);">每 5 分钟</span></div>
+            <div class="lg-chip" style="flex:1;align-items:center;"><span class="lg-sub">记录类型</span><span style="font-size:13px;font-weight:600;color:var(--text);">A · AAAA</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg-panel" style="grid-column:span 7;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#8b5cf6,#bf5af2);">L</span><span class="lg-title">执行记录</span><span class="lg-sub">Run log</span></div>
+        <div class="lg-body" style="gap:2px;">
+          <sc-for list="{{ runlog }}" as="r" hint-placeholder-count="5">
+            <div class="lg-row" style="padding:11px 8px;">
+              <span class="lg-dot" style="width:8px;height:8px;background:{{ r.color }};"></span>
+              <span style="width:96px;font-size:12px;color:var(--text-3);flex-shrink:0;">{{ r.time }}</span>
+              <span style="flex:1;font-size:13px;font-weight:550;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.name }}</span>
+              <span style="font-size:12px;color:var(--text-2);flex-shrink:0;">{{ r.dur }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="lg-panel" style="grid-column:span 12;">
+        <div class="lg-head"><span class="lg-ico" style="width:30px;height:30px;font-size:15px;background:linear-gradient(140deg,#ffa00a,#ff7a00);">A</span><span class="lg-title">计划任务</span><span class="lg-sub">Cron jobs</span></div>
+        <div class="lg-body" style="gap:2px;">
+          <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="5">
+            <div class="lg-row" style="gap:14px;padding:13px 8px;flex-wrap:wrap;">
+              <span class="lg-dot" style="width:9px;height:9px;background:{{ j.statusColor }};"></span>
+              <span style="width:180px;font-size:14px;font-weight:550;color:var(--text);flex-shrink:0;">{{ j.name }}</span>
+              <span style="font-size:12px;color:var(--text-3);">{{ j.sched }}</span>
+              <span style="font-size:12px;color:var(--text-3);">上次 {{ j.last }}</span>
+              <span style="flex:1;min-width:10px;"></span>
+              <div style="display:flex;align-items:center;gap:8px;"><span class="lg-sub">自动</span><button onClick="{{ toggleAuto }}" data-job="{{ j.id }}" class="lg-switch" style="width:42px;height:26px;background:{{ j.trackBg }};"><span class="lg-knob" style="left:{{ j.knobX }};width:22px;height:22px;"></span></button></div>
+              <sc-if value="{{ j.idle }}" hint-placeholder-val="{{ true }}"><button onClick="{{ runJob }}" data-job="{{ j.id }}" class="lg-btn">立即执行</button></sc-if>
+              <sc-if value="{{ j.busy }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent);"><span class="lg-spin" style="width:12px;height:12px;"></span>执行中</span></sc-if>
+              <sc-if value="{{ j.done }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--ok);">✓ 完成</span></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1320,&quot;height&quot;:920},&quot;hostname&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;homelab-01&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;defaultTab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;overview&quot;,&quot;system&quot;,&quot;network&quot;,&quot;docker&quot;,&quot;health&quot;,&quot;automation&quot;],&quot;default&quot;:&quot;overview&quot;,&quot;tsType&quot;:&quot;'overview'|'system'|'network'|'docker'|'health'|'automation'&quot;},&quot;defaultAccent&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;blue&quot;,&quot;purple&quot;,&quot;green&quot;],&quot;default&quot;:&quot;blue&quot;,&quot;tsType&quot;:&quot;'blue'|'purple'|'green'&quot;},&quot;defaultTheme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'dark'&quot;}}">
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    const walk=(n,base,amp,min,max)=>{let v=base;const a=[];for(let i=0;i<n;i++){v+=(Math.random()-0.5)*amp;if(v<min)v=min;if(v>max)v=max;a.push(v);}return a;};
+    this.META={system:{name:'系统状态',letter:'S'},network:{name:'网络状况',letter:'N'},clash:{name:'Clash 代理',letter:'C'},docker:{name:'Docker',letter:'D'},wireguard:{name:'WireGuard',letter:'W'},automation:{name:'自动化',letter:'A'},health:{name:'健康检测',letter:'H'}};
+    this.TABS=[{id:'overview',label:'看板',sub:'OVERVIEW'},{id:'system',label:'系统',sub:'SYSTEM'},{id:'network',label:'网络',sub:'NETWORK'},{id:'docker',label:'容器',sub:'DOCKER'},{id:'health',label:'服务',sub:'SERVICES'},{id:'automation',label:'自动化',sub:'CRON'}];
+    this.state={
+      tab:this.props.defaultTab||'overview',
+      theme:this.props.defaultTheme||'light', accent:this.props.defaultAccent||'blue', paletteOpen:false, time:new Date(),
+      layout:['system','network','clash','docker','wireguard','automation','health'], hidden:[],
+      cpu:walk(48,30,9,2,97), memHist:walk(48,60,4,30,88), mem:61, temp:52, tempHist:walk(48,52,2,38,74),
+      cores:Array.from({length:16},()=>18+Math.random()*55),
+      netDown:walk(48,45,18,0,160), netUp:walk(48,12,8,0,60),
+      clashUp:2.4, clashDown:18.7,
+      disks:[{name:'/ · system',used:38,total:120},{name:'/data · media',used:6800,total:12000},{name:'/backup',used:3200,total:8000}],
+      containers:[
+        {name:'nginx-proxy-manager',image:'jc21/npm:2.11',status:'running',cpu:1.2,mem:48,port:'80,443,81',up:'27d'},
+        {name:'jellyfin',image:'jellyfin:10.9',status:'running',cpu:12.6,mem:512,port:'8096',up:'14d'},
+        {name:'qbittorrent',image:'linuxserver/qbt:4.6',status:'running',cpu:3.4,mem:210,port:'8080',up:'14d'},
+        {name:'vaultwarden',image:'vaultwarden:1.30',status:'running',cpu:0.3,mem:36,port:'8000',up:'27d'},
+        {name:'postgres',image:'postgres:16',status:'running',cpu:0.8,mem:184,port:'5432',up:'27d'},
+        {name:'home-assistant',image:'homeassistant:2024.6',status:'running',cpu:5.1,mem:340,port:'8123',up:'9d'},
+        {name:'watchtower',image:'watchtower:1.7',status:'exited',cpu:0,mem:0,port:'—',up:'—'}
+      ],
+      nodes:[
+        {name:'HK-Premium-02',latency:42},{name:'HK-Lite-05',latency:88},{name:'JP-Tokyo-01',latency:121},
+        {name:'SG-Pro-03',latency:96},{name:'US-LA-07',latency:243},{name:'DIRECT',latency:0}
+      ], activeNode:'HK-Premium-02', mode:'Rule',
+      peers:[
+        {name:'iPhone-15-Pro',endpoint:'10.6.0.2',handshake:'12s',rx:1.2,tx:8.4,online:true},
+        {name:'MacBook-Pro',endpoint:'10.6.0.3',handshake:'1m 04s',rx:0.4,tx:2.1,online:true},
+        {name:'VPS-Relay',endpoint:'10.6.0.4',handshake:'3m 22s',rx:18.6,tx:42.0,online:true},
+        {name:'iPad-Air',endpoint:'10.6.0.5',handshake:'—',rx:0,tx:0,online:false}
+      ], wgUp:true,
+      ddns:{domain:'home.mylab.dev',provider:'Cloudflare',ip:'203.0.113.47',last:'2m 前'},
+      jobs:[
+        {id:'watchtower',name:'Docker 镜像更新',sched:'每日 04:00',last:'6h 前',status:'ok',auto:true},
+        {id:'ddns',name:'DDNS 同步',sched:'每 5 分钟',last:'2m 前',status:'ok',auto:true},
+        {id:'acme',name:'TLS 证书续期',sched:'每周一',last:'3d 前',status:'ok',auto:true},
+        {id:'backup',name:'增量备份到 NAS',sched:'每日 02:30',last:'9h 前',status:'ok',auto:true},
+        {id:'patch',name:'系统安全补丁',sched:'每周日',last:'1d 前',status:'warn',auto:false}
+      ],
+      services:[
+        {name:'Nginx Proxy Manager',status:'ok',latency:18,uptime:99.98},
+        {name:'Jellyfin',status:'ok',latency:42,uptime:99.91},
+        {name:'Vaultwarden',status:'ok',latency:24,uptime:100},
+        {name:'Home Assistant',status:'ok',latency:66,uptime:99.7},
+        {name:'qBittorrent',status:'warn',latency:212,uptime:98.4},
+        {name:'Postgres',status:'ok',latency:6,uptime:99.99}
+      ],
+      processes:[
+        {pid:1287,name:'jellyfin',cpu:12.6,mem:512,user:'media'},
+        {pid:1990,name:'home-assistant',cpu:5.1,mem:340,user:'hass'},
+        {pid:842,name:'postgres',cpu:3.6,mem:184,user:'postgres'},
+        {pid:455,name:'qbittorrent',cpu:3.4,mem:210,user:'qbt'},
+        {pid:233,name:'dockerd',cpu:2.1,mem:96,user:'root'},
+        {pid:678,name:'nginx',cpu:1.2,mem:48,user:'www-data'},
+        {pid:12,name:'systemd',cpu:0.4,mem:18,user:'root'},
+        {pid:91,name:'sshd',cpu:0.1,mem:12,user:'root'}
+      ],
+      incidents:[
+        {time:'今天 09:14',svc:'qBittorrent',msg:'响应延迟升高至 212ms',level:'warn'},
+        {time:'昨天 23:40',svc:'Home Assistant',msg:'自动重启后恢复正常',level:'ok'},
+        {time:'昨天 18:02',svc:'系统安全补丁',msg:'有更新待手动批准',level:'warn'},
+        {time:'2d 前',svc:'Jellyfin',msg:'转码队列积压已清空',level:'ok'},
+        {time:'3d 前',svc:'TLS 证书',msg:'已自动续期 (ACME)',level:'ok'}
+      ],
+      runlog:[
+        {time:'今天 04:00',name:'Docker 镜像更新',dur:'1m 48s',level:'ok'},
+        {time:'今天 02:30',name:'增量备份到 NAS',dur:'4m 12s',level:'ok'},
+        {time:'今天 00:05',name:'DDNS 同步',dur:'0.8s',level:'ok'},
+        {time:'昨天 周一',name:'TLS 证书续期',dur:'2.1s',level:'ok'},
+        {time:'昨天 03:00',name:'日志轮转清理',dur:'6s',level:'ok'}
+      ],
+      ops:{},
+      uptime:'27d 14h 06m', host:this.props.hostname||'homelab-01', kernel:'6.8.0 · Debian 12'
+    };
+  }
+  componentDidMount(){
+    this.t1=setInterval(()=>this.setState({time:new Date()}),1000);
+    this.t2=setInterval(()=>this.tick(),1700);
+    this._onHash=()=>{ const tab=this.tabFromHash(); if(tab && tab!==this.state.tab) this.setState({tab,paletteOpen:false}); };
+    window.addEventListener('hashchange',this._onHash);
+    const initial=this.tabFromHash();
+    if(initial && initial!==this.state.tab){ this.setState({tab:initial}); }
+    else { this.replaceHash(initial||this.state.tab); }
+    this.applyLayout();
+  }
+  componentDidUpdate(){ this.applyLayout(); }
+  componentWillUnmount(){ clearInterval(this.t1); clearInterval(this.t2); window.removeEventListener('hashchange',this._onHash); }
+  ROUTES(){ return ['overview','system','network','docker','health','automation']; }
+  tabFromHash(){ let h=(window.location.hash||'').replace(/^#\/?/,'').toLowerCase(); if(!h||h==='home'||h==='index') return 'overview'; return this.ROUTES().indexOf(h)>=0?h:null; }
+  replaceHash(tab){ const want='#/'+tab; if((window.location.hash||'')!==want){ try{ history.replaceState(null,'',want); }catch(_){ try{ window.location.hash=want; }catch(e){} } } }
+  navigate(tab){ if(!tab) return; this.setState({tab,paletteOpen:false}); const want='#/'+tab; if((window.location.hash||'')!==want){ try{ history.pushState(null,'',want); }catch(_){ try{ window.location.hash=want; }catch(e){} } } }
+  push(arr,v,min,max){ const a=arr.slice(-47); a.push(Math.max(min,Math.min(max,v))); return a; }
+  tick(){
+    this.setState(s=>{
+      const last=a=>a[a.length-1];
+      const cpu=this.push(s.cpu,last(s.cpu)+(Math.random()-0.5)*16,2,97);
+      const memHist=this.push(s.memHist,last(s.memHist)+(Math.random()-0.5)*5,30,88);
+      const tempHist=this.push(s.tempHist,last(s.tempHist)+(Math.random()-0.5)*2.4,38,76);
+      const netDown=this.push(s.netDown,Math.max(0,last(s.netDown)+(Math.random()-0.5)*42),0,180);
+      const netUp=this.push(s.netUp,Math.max(0,last(s.netUp)+(Math.random()-0.5)*22),0,70);
+      const cores=s.cores.map(v=>Math.max(2,Math.min(99,v+(Math.random()-0.5)*20)));
+      const containers=s.containers.map(c=> c.status==='running'?{...c,cpu:Math.max(0.1,c.cpu+(Math.random()-0.5)*Math.max(1,c.cpu*0.4))}:c);
+      return {cpu,memHist,mem:Math.round(last(memHist)),temp:Math.round(last(tempHist)),tempHist,netDown,netUp,cores,containers,
+        clashUp:Math.max(0.1,s.clashUp+(Math.random()-0.5)*1.2),clashDown:Math.max(0.5,s.clashDown+(Math.random()-0.5)*6)};
+    });
+  }
+  applyLayout(){ const g=this.gridEl; if(!g) return;
+    this.state.layout.forEach((id,i)=>{ const el=g.querySelector('[data-id="'+id+'"]'); if(el){ el.style.order=i; el.style.display='flex'; } });
+    this.state.hidden.forEach(id=>{ const el=g.querySelector('[data-id="'+id+'"]'); if(el) el.style.display='none'; });
+  }
+  spark(arr,w,h){ const min=Math.min(...arr),max=Math.max(...arr),r=(max-min)||1; const p=arr.map((v,i)=>[(i/(arr.length-1))*w,h-((v-min)/r)*h]); const line='M '+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L '); const area=line+' L '+w.toFixed(1)+' '+h+' L 0 '+h+' Z'; return {line,area}; }
+  sparkS(arr,w,h,min,max){ const r=(max-min)||1; const p=arr.map((v,i)=>[(i/(arr.length-1))*w,h-((v-min)/r)*h]); const line='M '+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L '); const area=line+' L '+w.toFixed(1)+' '+h+' L 0 '+h+' Z'; return {line,area}; }
+  ringDash(pct,C){ return (Math.max(0,Math.min(100,pct))/100*C).toFixed(1)+' '+C.toFixed(1); }
+  runOp(key,ms,done){ this.setState(s=>({ops:{...s.ops,[key]:'running'}})); setTimeout(()=>{ if(done) done(); this.setState(s=>({ops:{...s.ops,[key]:'done'}})); setTimeout(()=>this.setState(s=>{const o={...s.ops}; delete o[key]; return {ops:o};}),1600); },ms); }
+  renderVals(){
+    const s=this.state, ops=s.ops;
+    const last=a=>a[a.length-1];
+    const z=n=>String(n).padStart(2,'0');
+    const t=s.time;
+    const timeStr=z(t.getHours())+':'+z(t.getMinutes())+':'+z(t.getSeconds());
+    const days=['周日','周一','周二','周三','周四','周五','周六'];
+    const dateStr=t.getFullYear()+'/'+z(t.getMonth()+1)+'/'+z(t.getDate())+' '+days[t.getDay()];
+    const C=201.06, Cs=119.38, Cmem=289.03, Chealth=364.42;
+    const fmt=gb=>gb>=1000?(gb/1000).toFixed(2)+' TB':Math.round(gb)+' GB';
+
+    const cpuCur=Math.round(last(s.cpu));
+    const cpuAvg=Math.round(s.cpu.reduce((a,b)=>a+b,0)/s.cpu.length);
+    const cpuPeak=Math.round(Math.max(...s.cpu));
+    const cpuSpark=this.spark(s.cpu,200,46);
+    const memPct=s.mem;
+    const memUsed=(s.mem/100*32);
+    const memCached=6.2;
+    const memFree=Math.max(0,32-memUsed-memCached);
+    const tempPct=Math.round((s.temp-30)/60*100);
+    const tempColor=s.temp>74?'var(--crit)':s.temp>64?'var(--warn)':'var(--accent)';
+
+    const cores=s.cores.map((v,i)=>({i:i,h:Math.max(4,Math.round(v))+'%',color:v>85?'var(--crit)':v>65?'var(--warn)':'var(--accent)'}));
+
+    const disks=s.disks.map(d=>{const p=Math.round(d.used/d.total*100);return {...d,pct:p,usedLabel:fmt(d.used),totalLabel:fmt(d.total),barColor:p>85?'var(--crit)':p>70?'var(--warn)':'var(--accent)',w:p+'%'};});
+
+    const ndCur=Math.round(last(s.netDown)), nuCur=Math.round(last(s.netUp));
+    const nMax=Math.max(...s.netDown,...s.netUp,10);
+    const ndS=this.sparkS(s.netDown,260,72,0,nMax), nuS=this.sparkS(s.netUp,260,72,0,nMax);
+
+    const containers=s.containers.map(c=>{const k='d:'+c.name;return {...c,busy:ops[k]==='running',done:ops[k]==='done',idle:!ops[k],statusColor:c.status==='running'?'var(--ok)':'var(--text-3)',cpuLabel:c.cpu.toFixed(1),cpuW:Math.min(100,Math.round(c.cpu/15*100))+'%',memLabel:c.mem>=1024?(c.mem/1024).toFixed(1)+'G':Math.round(c.mem)+'M'};});
+    const dockRunning=s.containers.filter(c=>c.status==='running').length;
+    const dockTotal=s.containers.length;
+    const dockCpu=s.containers.reduce((a,b)=>a+(b.status==='running'?b.cpu:0),0).toFixed(1);
+    const dockMem=Math.round(s.containers.reduce((a,b)=>a+b.mem,0));
+
+    const modes=['Rule','Global','Direct'].map(m=>({key:m,label:m==='Rule'?'规则':m==='Global'?'全局':'直连',bg:s.mode===m?'rgba(var(--accent-rgb),0.18)':'transparent',fg:s.mode===m?'var(--accent)':'var(--text-3)',bd:s.mode===m?'var(--accent)':'transparent'}));
+    const nodes=s.nodes.map(n=>{const active=n.name===s.activeNode;const lc=n.name==='DIRECT'?'var(--text-3)':n.latency<100?'var(--ok)':n.latency<220?'var(--warn)':'var(--crit)';return {...n,active,latColor:lc,latLabel:n.name==='DIRECT'?'直连':n.latency+' ms',dotColor:active?'var(--accent)':lc,nameColor:active?'var(--text)':'var(--text-2)',rowBg:active?'rgba(var(--accent-rgb),0.10)':'transparent',bd:active?'var(--accent)':'var(--edge)'};});
+    const activeLat=(s.nodes.find(n=>n.name===s.activeNode)||{latency:0}).latency;
+
+    const peers=s.peers.map(p=>({...p,dot:p.online?'var(--ok)':'var(--text-3)',rxLabel:p.rx.toFixed(1)+'G',txLabel:p.tx.toFixed(1)+'G',hs:p.online?p.handshake+' 前':'离线',nameColor:p.online?'var(--text)':'var(--text-3)'}));
+    const peersOnline=s.peers.filter(p=>p.online).length;
+    const wgRx=s.peers.reduce((a,b)=>a+b.rx,0).toFixed(1), wgTx=s.peers.reduce((a,b)=>a+b.tx,0).toFixed(1);
+
+    const jobs=s.jobs.map(j=>{const k='j:'+j.id;return {...j,busy:ops[k]==='running',done:ops[k]==='done',idle:!ops[k],statusColor:j.status==='ok'?'var(--ok)':j.status==='warn'?'var(--warn)':'var(--crit)',trackBg:j.auto?'var(--accent)':'var(--track)',knobX:j.auto?'18px':'2px'};});
+
+    const services=s.services.map((sv,si)=>{const bars=[];for(let i=0;i<32;i++){const seed=(si*17+i*29+7)%100;let col='var(--ok)';if(sv.status==='warn'){if(seed>78)col='var(--warn)';if(seed>95)col='var(--crit)';}else{if(seed>95)col='var(--warn)';}bars.push({color:col});}const sc=sv.status==='ok'?'var(--ok)':sv.status==='warn'?'var(--warn)':'var(--crit)';return {...sv,bars,statusColor:sc,uptimeLabel:sv.uptime.toFixed(2)+'%',latLabel:sv.latency+' ms',latColor:sv.latency<100?'var(--ok)':sv.latency<200?'var(--warn)':'var(--crit)'};});
+    const okCount=s.services.filter(x=>x.status==='ok').length;
+    const healthScore=s.services.reduce((a,b)=>a+b.uptime,0)/s.services.length;
+
+    const lvlColor=l=>l==='warn'?'var(--warn)':l==='crit'?'var(--crit)':'var(--ok)';
+    const incidents=s.incidents.map(ev=>({...ev,color:lvlColor(ev.level)}));
+    const runlog=s.runlog.map(r=>({...r,color:lvlColor(r.level)}));
+    const processes=s.processes.map(p=>({...p,cpuLabel:p.cpu.toFixed(1),memLabel:p.mem>=1024?(p.mem/1024).toFixed(1)+'G':p.mem+'M',w:Math.min(100,Math.round(p.cpu/15*100))+'%'}));
+
+    const ddnsBusy=ops['ddns']==='running', ddnsDone=ops['ddns']==='done';
+    const accentDots=[['blue','#0a84ff'],['purple','#bf5af2'],['green','#2bbf4e']].map(([k,c])=>({key:k,color:c,ring:s.accent===k?'0 0 0 2px var(--bg-0), 0 0 0 4px '+c:'inset 0 1px 1px rgba(255,255,255,0.5)'}));
+    const tabs=this.TABS.map((tb,i)=>({...tb,on:s.tab===tb.id?'1':'0',no:String(i+1).padStart(2,'0')}));
+
+    return {
+      theme:s.theme,accent:s.accent,host:s.host,kernel:s.kernel,uptime:s.uptime,timeStr,dateStr,
+      tab:s.tab,tabs,isOverview:s.tab==='overview',isSystem:s.tab==='system',isNetwork:s.tab==='network',isDocker:s.tab==='docker',isHealth:s.tab==='health',isAuto:s.tab==='automation',
+      paletteOpen:s.paletteOpen,hasHidden:s.hidden.length>0,allShown:s.hidden.length===0,
+      addLabel:s.hidden.length>0?('＋ '+s.hidden.length+' 模块'):'＋ 模块',
+      availMods:s.hidden.map(id=>({id,name:this.META[id].name,letter:this.META[id].letter})),
+      themeLabel:s.theme==='dark'?'☾ 深色':'☀ 浅色', accentDots, C, Cs,
+      cpuCur,cpuAvg,cpuPeak,cpuLine:cpuSpark.line,cpuArea:cpuSpark.area,cpuDash:this.ringDash(cpuCur,C),cpuBarW:cpuCur+'%',cores,
+      memPct,memDash:this.ringDash(memPct,C),memDashBig:this.ringDash(memPct,Cmem),memUsedLabel:memUsed.toFixed(1)+'/32G',memBarW:memPct+'%',
+      memUsedW:Math.round(memUsed/32*100)+'%',memCachedW:Math.round(memCached/32*100)+'%',
+      memUsedLabel2:memUsed.toFixed(1)+'G',memCachedLabel:memCached.toFixed(1)+'G',memFreeLabel:memFree.toFixed(1)+'G',
+      temp:s.temp,tempColor,tempBarW:Math.max(4,tempPct)+'%',loadStr:'0.42 0.51 0.48',swapStr:'0.2 / 8 GB',procs:'284',disks,
+      ndCur,nuCur,ndLine:ndS.line,ndArea:ndS.area,nuLine:nuS.line,nuArea:nuS.area,ndBarW:Math.min(100,Math.round(ndCur/1.8))+'%',
+      pubIp:s.ddns.ip,conns:'1,284',netToday:'418 GB',
+      modes,nodes,activeNode:s.activeNode,activeLat,mode:s.mode,clashUp:s.clashUp.toFixed(1),clashDown:s.clashDown.toFixed(1),
+      containers,dockRunning,dockTotal,dockCpu,dockMem,
+      peers,peersOnline,wgRx,wgTx,wgUp:s.wgUp,wgTrackBg:s.wgUp?'var(--accent)':'var(--track)',wgKnobX:s.wgUp?'20px':'2px',wgStatusColor:s.wgUp?'var(--ok)':'var(--text-3)',wgStatusLabel:s.wgUp?'已连接':'已断开',
+      ddns:s.ddns,ddnsBusy,ddnsDone,ddnsIdle:!ddnsBusy&&!ddnsDone,jobs,runlog,incidents,processes,
+      services,okCount,svcTotal:s.services.length,healthLabel:healthScore.toFixed(2),healthDash:this.ringDash(healthScore,Cs),healthDashBig:this.ringDash(healthScore,Chealth),
+      selectTab:e=>this.navigate(e.currentTarget.dataset.tab),
+      goSystem:()=>this.navigate('system'), goNetwork:()=>this.navigate('network'), goDocker:()=>this.navigate('docker'), goHealth:()=>this.navigate('health'), goAuto:()=>this.navigate('automation'),
+      setTheme:()=>this.setState(st=>({theme:st.theme==='dark'?'light':'dark'})),
+      setAccent:e=>this.setState({accent:e.currentTarget.dataset.accent}),
+      setMode:e=>this.setState({mode:e.currentTarget.dataset.mode}),
+      togglePalette:()=>this.setState(st=>({paletteOpen:!st.paletteOpen})),
+      addModule:e=>{const id=e.currentTarget.dataset.mod;this.setState(st=>({hidden:st.hidden.filter(x=>x!==id),layout:[...st.layout,id],paletteOpen:false}));},
+      removeModule:e=>{const id=e.currentTarget.dataset.mod;this.setState(st=>({layout:st.layout.filter(x=>x!==id),hidden:[...st.hidden,id]}));},
+      restart:e=>{const name=e.currentTarget.dataset.name;this.runOp('d:'+name,1900,()=>this.setState(st=>({containers:st.containers.map(c=>c.name===name?{...c,status:'running',cpu:2.0}:c)})));},
+      runJob:e=>{const id=e.currentTarget.dataset.job;this.runOp('j:'+id,2100,()=>this.setState(st=>({jobs:st.jobs.map(j=>j.id===id?{...j,last:'刚刚',status:'ok'}:j)})));},
+      toggleAuto:e=>{const id=e.currentTarget.dataset.job;this.setState(st=>({jobs:st.jobs.map(j=>j.id===id?{...j,auto:!j.auto}:j)}));},
+      refreshDDNS:()=>this.runOp('ddns',1500,()=>this.setState(st=>({ddns:{...st.ddns,ip:'203.0.113.'+(20+Math.floor(Math.random()*200)),last:'刚刚'}}))),
+      switchNode:e=>this.setState({activeNode:e.currentTarget.dataset.node}),
+      toggleWg:()=>this.setState(st=>({wgUp:!st.wgUp})),
+      onDragStart:e=>{this._drag=e.currentTarget.dataset.id;e.currentTarget.style.opacity='0.4';if(e.dataTransfer){e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',this._drag);}catch(_){}}},
+      onDragOver:e=>{e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='move';},
+      onDrop:e=>{e.preventDefault();const tgt=e.currentTarget.dataset.id,src=this._drag;if(!src||src===tgt)return;this.setState(st=>{const l=st.layout.filter(x=>x!==src);const ti=l.indexOf(tgt);l.splice(ti,0,src);return {layout:l};});},
+      onDragEnd:e=>{e.currentTarget.style.opacity='';this._drag=null;},
+      gridRef:el=>{this.gridEl=el;if(el)this.applyLayout();}
+    };
+  }
+}
+</script>
+</body>
+</html>
